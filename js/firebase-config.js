@@ -1,7 +1,7 @@
 export const firebaseConfig = typeof __firebase_config !== 'undefined'
     ? JSON.parse(__firebase_config)
     : {
-        apiKey: "AIzaSyAIRO0BN7cRN71IGiUIPPphwm5LElqAOpI",
+        apiKey: "AIzaSyDksVZP8t3JWLiLZU2JNrWwicdECvZyHaE",
         authDomain: "btd-medtech.firebaseapp.com",
         projectId: "btd-medtech",
         storageBucket: "btd-medtech.appspot.com",

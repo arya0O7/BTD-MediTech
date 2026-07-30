@@ -412,7 +412,10 @@ async function callGemini(prompt) {
     modalLoader.classList.remove('hidden');
     modalBody.innerHTML = '';
 
-    const apiKey = "ur api key"; // Groq API Key
+    const apiKey = (window.GROQ_API_KEY || localStorage.getItem('groq_api_key') || '').trim();
+    if (!apiKey || apiKey.toLowerCase() === 'ur api key') {
+        return { success: false, text: "Groq API key is missing. Set window.GROQ_API_KEY or localStorage key 'groq_api_key'." };
+    }
     const apiUrl = "https://api.groq.com/openai/v1/chat/completions";
 
     const payload = {
@@ -451,7 +454,7 @@ async function callGemini(prompt) {
         }
 
     } catch (error) {
-        console.error("Gemini API call failed:", error);
+        console.error("Groq API call failed:", error);
         return { success: false, text: `Sorry, I couldn't fetch that information. Error details: ${error.message}` };
     }
 }

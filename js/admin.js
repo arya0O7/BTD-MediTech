@@ -393,9 +393,9 @@ async function processImage(file) {
     reader.onload = async (event) => {
         try {
             const base64ImageData = event.target.result.split(',')[1];
-            const apiKey = "ur api key";
-            if (!apiKey) {
-                throw new Error("Gemini API Key is not configured. Image processing is disabled.");
+            const apiKey = (window.GEMINI_API_KEY || localStorage.getItem('gemini_api_key') || '').trim();
+            if (!apiKey || apiKey.toLowerCase() === 'ur api key') {
+                throw new Error("Gemini API key is missing. Set window.GEMINI_API_KEY or localStorage key 'gemini_api_key'.");
             }
             const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
 
@@ -415,7 +415,10 @@ async function processImage(file) {
                 body: JSON.stringify(payload)
             });
 
-            if (!response.ok) throw new Error(`API Error: ${response.statusText}`);
+            if (!response.ok) {
+                const errorBody = await response.text();
+                throw new Error(`API Error: ${response.status} ${response.statusText}. Details: ${errorBody}`);
+            }
             const result = await response.json();
             const text = result.candidates[0]?.content?.parts[0]?.text || "";
             const cleanedText = text.replace(/^```json\s*|```\s*$/g, '');

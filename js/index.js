@@ -158,9 +158,10 @@ function getUserLocation() {
 }
 async function callGeminiWithImage(base64ImageData, mimeType) { // <-- 1. Accept mimeType
     statusMessage.textContent = 'Reading prescription...';
-    // NOTE: The user's hardcoded API key is removed as it's not needed
-    // for the gemini-2.0-flash model in this environment.
-    const apiKey = "ur api key"; // API key is handled by the environment
+    const apiKey = (window.GEMINI_API_KEY || localStorage.getItem('gemini_api_key') || '').trim();
+    if (!apiKey || apiKey.toLowerCase() === 'ur api key') {
+        throw new Error("Gemini API key is missing. Set window.GEMINI_API_KEY or localStorage key 'gemini_api_key'.");
+    }
     const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
 
     const payload = {
@@ -179,7 +180,10 @@ async function callGeminiWithImage(base64ImageData, mimeType) { // <-- 1. Accept
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
         });
-        if (!response.ok) throw new Error(`API Error: ${response.statusText}`);
+        if (!response.ok) {
+            const errorBody = await response.text();
+            throw new Error(`API Error: ${response.status} ${response.statusText}. Details: ${errorBody}`);
+        }
         const result = await response.json();
         const text = result.candidates[0]?.content?.parts[0]?.text.trim();
 
